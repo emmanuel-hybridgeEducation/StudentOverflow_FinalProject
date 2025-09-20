@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ question.title }} - StudentOverflow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Navbar -->
+  <nav class="flex justify-between items-center p-4 shadow-md" style="background-color:#224710;">
+    <h1 class="text-white font-bold text-xl">StudentOverflow</h1>
+    <div class="space-x-4">
+      <a href="/home" class="text-white">Inicio</a>
+      <a href="/profile" class="text-white">Mi perfil</a>
+      <button id="logout-btn" class="text-white bg-red-600 px-3 py-1 rounded">Cerrar sesión</button>
+    </div>
+  </nav>
+
+  <!-- Pregunta -->
+  <main class="max-w-3xl mx-auto p-6">
+    <div class="bg-white p-6 rounded-lg shadow mb-6">
+      <h2 class="text-2xl font-bold mb-2" style="color:#224710;">{{ question.title }}</h2>
+      <p class="text-gray-700 mb-4">{{ question.body }}</p>
+      <p class="text-gray-600 text-sm">Publicado por {{ question.username }} · {{ question.created_at }}</p>
+    </div>
+
+    <!-- Respuestas -->
+    <div id="answers" class="space-y-4 mb-6">
+      {% if answers %}
+        {% for a in answers %}
+          <div class="bg-gray-100 p-4 rounded-lg">
+            <p>{{ a.body }}</p>
+            <p class="text-sm text-gray-600 mt-2">Por {{ a.username }}</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-gray-600">No hay respuestas aún.</p>
+      {% endif %}
+    </div>
+
+    <!-- Formulario para responder -->
+    <form id="answer-form" class="bg-white p-4 rounded-lg shadow">
+      <textarea id="answer-body" class="w-full border rounded-lg p-2 mb-4" rows="4" placeholder="Escribe tu respuesta aquí..." required></textarea>
+      <button type="submit" class="px-4 py-2 text-white rounded-lg" style="background-color:#224710;">Responder</button>
+    </form>
+  </main>
+
+  <script>
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/auth/logout", { method: "GET" });
+        const data = await res.json();
+        if (data.status === "success") {
+          window.location.href = "/";
+        } else {
+          alert("Error al cerrar sesión: " + (data.message || ""));
+        }
+      } catch (err) {
+        alert("Error al comunicarse con el servidor: " + err);
+      }
+    });
+
+    // Enviar respuesta mediante AJAX
+    const form = document.getElementById("answer-form");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const body = document.getElementById("answer-body").value;
+
+      try {
+        const res = await fetch("/answers/new", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question_id: "{{ question.id }}", body })
+        });
+
+        const data = await res.json();
+        if (data.status === "success") {
+          alert("Respuesta publicada correctamente");
+          location.reload(); // Recarga la página para mostrar la nueva respuesta
+        } else {
+          alert("Error: " + (data.message || ""));
+        }
+      } catch (err) {
+        alert("Error al comunicarse con el servidor: " + err);
+      }
+    });
+  </script>
+</body>
+</html>

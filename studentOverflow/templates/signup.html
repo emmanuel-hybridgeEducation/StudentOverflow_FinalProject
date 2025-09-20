@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro - StudentOverflow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+  <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-md">
+    <h2 class="text-2xl font-bold mb-6 text-center" style="color:#224710;">Crear cuenta</h2>
+    
+    <form id="signup-form">
+      <div class="mb-4">
+        <label class="block text-gray-700">Nombre</label>
+        <input type="text" id="username" class="w-full px-3 py-2 border rounded-lg" placeholder="Tu nombre" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-gray-700">Correo electrónico</label>
+        <input type="email" id="email" class="w-full px-3 py-2 border rounded-lg" placeholder="tu_email@ejemplo.com" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-gray-700">Contraseña</label>
+        <input type="password" id="password" class="w-full px-3 py-2 border rounded-lg" placeholder="********" required>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-gray-700">Confirmar contraseña</label>
+        <input type="password" id="password_confirm" class="w-full px-3 py-2 border rounded-lg" placeholder="********" required>
+      </div>
+
+      <button type="submit" class="w-full text-white py-2 rounded-lg" style="background-color:#224710;">Registrarse</button>
+    </form>
+
+    <p class="mt-4 text-center text-gray-600">¿Ya tienes cuenta? 
+      <a href="login" class="font-semibold" style="color:#224710;">Inicia sesión</a>
+    </p>
+  </div>
+
+  <!-- Script para enviar datos a Flask y luego a Supabase -->
+  <script>
+  document.getElementById("signup-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const username = document.getElementById("username").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const password_confirm = document.getElementById("password_confirm").value;
+
+    if (password !== password_confirm) {
+      alert("Las contraseñas no coinciden");
+      return;
+    }
+
+    try {
+      const res = await fetch("/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, password })
+      });
+
+      const data = await res.json();
+      console.log(data);
+
+      if (data.status === "success") {
+        alert("Usuario registrado correctamente");
+        window.location.href = "/login"; // redirige al login
+      } else {
+        alert("Error: " + data.message);
+      }
+    } catch (err) {
+      alert("Error al comunicarse con el servidor: " + err);
+    }
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio - StudentOverflow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Navbar -->
+  <nav class="flex justify-between items-center p-4 shadow-md" style="background-color:#224710;">
+    <h1 class="text-white font-bold text-xl">StudentOverflow</h1>
+    <div class="space-x-4">
+      <a href="/profile" class="text-white">Mi perfil</a>
+      <button id="logout-btn" class="text-white bg-red-600 px-3 py-1 rounded">Cerrar sesión</button>
+    </div>
+  </nav>
+
+  <!-- Contenido -->
+  <main class="max-w-4xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold" style="color:#224710;">Preguntas recientes</h2>
+      <a href="/new_question" class="px-4 py-2 text-white rounded-lg shadow" style="background-color:#224710;">Hacer pregunta</a>
+    </div>
+
+    <div class="space-y-4">
+      {% if questions %}
+        {% for q in questions %}
+          <div class="bg-white p-4 rounded-lg shadow">
+            <a href="/question/{{ q.id }}" class="text-xl font-semibold" style="color:#224710;">{{ q.title }}</a>
+            <p class="text-gray-600 mt-1">Publicado por {{ q.username }} · {{ q.created_at }}</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-gray-600">No hay preguntas aún.</p>
+      {% endif %}
+    </div>
+  </main>
+
+  <script>
+    // Logout
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/auth/logout", { method: "GET" });
+        const data = await res.json();
+        if (data.status === "success") {
+          window.location.href = "/";
+        } else {
+          alert("Error al cerrar sesión: " + (data.message || ""));
+        }
+      } catch (err) {
+        alert("Error al comunicarse con el servidor: " + err);
+      }
+    });
+  </script>
+</body>
+</html>

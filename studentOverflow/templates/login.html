@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión - StudentOverflow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+  <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-md">
+    <h2 class="text-2xl font-bold mb-6 text-center" style="color:#224710;">Iniciar sesión</h2>
+    
+    <form id="login-form">
+      <div class="mb-4">
+        <label class="block text-gray-700">Correo electrónico</label>
+        <input type="email" id="email" class="w-full px-3 py-2 border rounded-lg" placeholder="tuemail@ejemplo.com" required>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-gray-700">Contraseña</label>
+        <input type="password" id="password" class="w-full px-3 py-2 border rounded-lg" placeholder="********" required>
+      </div>
+
+      <button type="submit" class="w-full text-white py-2 rounded-lg" style="background-color:#224710;">Entrar</button>
+    </form>
+
+    <p class="mt-4 text-center text-gray-600">¿No tienes cuenta? 
+      <a href="signup" class="font-semibold" style="color:#224710;">Regístrate</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const res = await fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (data.status === "success") {
+          // Redirigir a home.html
+          window.location.href = "/home";
+        } else {
+          alert(data.message || "Error al iniciar sesión");
+        }
+      } catch (err) {
+        alert("Error al comunicarse con el servidor: " + err);
+      }
+    });
+  </script>
+</body>
+</html>
